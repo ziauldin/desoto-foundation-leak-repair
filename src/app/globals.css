@@ -35,6 +35,10 @@
   html {
     scroll-behavior: smooth;
   }
+  /* Reveal cards start 18px off to the side; clip (not hidden) stops sideways scroll on phones and keeps sticky elements working. */
+  main {
+    overflow-x: clip;
+  }
   body {
     background: var(--color-background);
     color: var(--color-text);
