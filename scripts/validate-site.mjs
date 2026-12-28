@@ -7,20 +7,27 @@
 //   - broken internal links, including #anchors that don't match an id on the target page
 //   - missing/duplicate <title>, meta description or <h1>; more than one <title> or <title> outside <head>
 //   - title over 60 chars or ~561px, or identical to the page's H1
-//   - canonical not equal to SITE_URL + path; any rel="next"/"prev"
-//   - missing og:title, BreadcrumbList (except home), FAQPage when an FAQ renders,
-//     Organization + WebSite on home, complete Article on guides
+//   - not exactly one canonical, or canonical not equal to SITE_URL + path (www, trailing slash);
+//     og:url or the en-US / x-default hreflang not equal to the canonical; any rel="next"/"prev"
+//   - meta keywords missing, not 3-6 terms, or the same set on two pages
+//   - JSON-LD that doesn't parse; missing og:title, BreadcrumbList (except home), FAQPage when an FAQ
+//     renders, Organization + WebSite + SiteNavigationElement on home, complete Article on guides
+//   - the bare domain (no www) anywhere in a page, sitemap.xml, robots.txt or feed.xml
 //   - images without alt text or missing from /public; other city names (DeSoto-only rule)
 // Warnings
-//   - meta description outside 70-155 chars; same first H2 on several pages
+//   - meta description outside 70-155 chars; same first H2 on several pages; under 300 words in <main>
 //   - fewer than 3 pages linking to a page from body content (<main>); "Dallas" outside known names
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { MAX_TITLE_CHARS, MAX_TITLE_PX, titlePixelWidth } from "./title-width.mjs";
 
 const root = join(process.cwd(), ".next", "server", "app");
-// Canonicals always point at the production domain (the audit crawled the vercel.app preview, which is expected).
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://desotofoundationleakrepair.com").replace(/\/$/, "");
+// Canonicals always point at the production www domain, whatever environment the build ran in. Same value as
+// SITE_URL in src/config/site.ts; deliberately not read from NEXT_PUBLIC_SITE_URL (an old value broke this).
+const SITE_URL = "https://www.desotofoundationleakrepair.com";
+// The bare domain: it 308-redirects to www, so no URL in the output may use it.
+const BARE_DOMAIN = /(?<![\w.-])desotofoundationleakrepair\.com/;
+const MIN_WORDS = 300;
 // Floor in case sitemap.xml itself is broken. 62 live pages as of Nov 2026.
 const MIN_PAGES = 55;
 const OTHER_CITIES = [
@@ -81,6 +88,7 @@ const incoming = new Map([...pages.keys()].map((r) => [r, new Set()]));
 const errors = [];
 const warn = [];
 const titles = new Map();
+const keywordSets = new Map();
 const descs = new Map();
 const h1s = new Map();
 const firstH2s = new Map();
@@ -108,15 +116,34 @@ for (const [route, html] of pages) {
   if (!desc) errors.push(`${route}: missing meta description`);
   else if (desc.length < 70 || desc.length > 155) warn.push(`${route}: meta description is ${desc.length} chars (aim for 70-155)`);
   if (h1Count !== 1) errors.push(`${route}: expected 1 <h1>, found ${h1Count}`);
-  const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+  const canonicals = [...html.matchAll(/<link rel="canonical" href="([^"]+)"/g)].map((m) => m[1]);
+  const canonical = canonicals[0];
+  const self = `${SITE_URL}${route}`;
   if (!canonical) errors.push(`${route}: missing canonical`);
-  else if (canonical !== `${SITE_URL}${route}`) errors.push(`${route}: canonical ${canonical} should be ${SITE_URL}${route}`);
+  else if (canonicals.length > 1) errors.push(`${route}: ${canonicals.length} canonical tags (expected 1)`);
+  else if (canonical !== self) errors.push(`${route}: canonical ${canonical} should be ${self}`);
+  const ogUrl = html.match(/<meta property="og:url" content="([^"]+)"/)?.[1];
+  if (ogUrl !== self) errors.push(`${route}: og:url ${ogUrl ?? "(missing)"} should be ${self}`);
+  for (const lang of ["en-US", "x-default"]) {
+    const href = html.match(new RegExp(`<link rel="alternate" hrefLang="${lang}" href="([^"]+)"`, "i"))?.[1];
+    if (href !== self) errors.push(`${route}: hreflang ${lang} ${href ?? "(missing)"} should be ${self}`);
+  }
+  const keywords = decode(html.match(/<meta name="keywords" content="([^"]*)"/)?.[1] ?? "")
+    .split(",").map((k) => k.trim()).filter(Boolean);
+  if (keywords.length < 3 || keywords.length > 6) errors.push(`${route}: meta keywords has ${keywords.length} terms (want 3-6)`);
+  else { const key = [...keywords].sort().join("|"); (keywordSets.get(key) ?? keywordSets.set(key, []).get(key)).push(route); }
+  if (BARE_DOMAIN.test(html)) errors.push(`${route}: contains the bare domain (no www): "${html.match(new RegExp(`.{0,40}${BARE_DOMAIN.source}.{0,10}`))?.[0]}"`);
   // The site has no paginated listings; flag anything a crawler would read as pagination.
   if (/rel="(next|prev)"/.test(html)) errors.push(`${route}: unexpected rel="next"/"prev" pagination link`);
   if (!/property="og:title"/.test(html)) errors.push(`${route}: missing og:title`);
   if (route !== "/" && !/"BreadcrumbList"/.test(html)) errors.push(`${route}: missing BreadcrumbList schema`);
-  // Structured data: Organization + WebSite on home (rendered site-wide by the layout); Article on guides.
-  if (route === "/" && !(/"@type":"Organization"/.test(html) && /"@type":"WebSite"/.test(html))) errors.push(`/: missing Organization or WebSite JSON-LD`);
+  // Every JSON-LD block must parse.
+  const jsonLd = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  for (const block of jsonLd) { try { JSON.parse(block); } catch (e) { errors.push(`${route}: invalid JSON-LD (${e.message})`); } }
+  // Structured data: Organization + WebSite + main navigation on home (rendered site-wide by the layout); Article on guides.
+  if (route === "/" && !(/"@type":(\["[^\]]*)?"Organization"/.test(html) && /"@type":"WebSite"/.test(html) && /"@type":"SiteNavigationElement"/.test(html))) {
+    errors.push(`/: missing Organization, WebSite or SiteNavigationElement JSON-LD`);
+  }
   if (/aria-label="In this guide"/.test(html)) {
     const article = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
       .map((m) => { try { return JSON.parse(m[1]); } catch { return null; } })
@@ -130,6 +157,8 @@ for (const [route, html] of pages) {
 
   // First H2 inside <main> (the footer's column headings are H2s too, so they're excluded).
   const main = html.match(/<main[\s\S]*?<\/main>/)?.[0] ?? html;
+  const words = stripTags(main.replace(/<script[\s\S]*?<\/script>/g, " ")).split(" ").filter((w) => /[a-z0-9]/i.test(w)).length;
+  if (words < MIN_WORDS) warn.push(`${route}: only ${words} words in <main> (want ${MIN_WORDS}+)`);
   const firstH2 = decode(stripTags(main.match(/<h2[^>]*>([\s\S]*?)<\/h2>/)?.[1] ?? ""));
   for (const [, href] of main.matchAll(/<a[^>]+href="(\/[^"#?]*)/g)) {
     if (href !== route && incoming.has(href)) incoming.get(href).add(route);
@@ -178,7 +207,14 @@ for (const [route, html] of pages) {
 for (const path of sitemapPaths) if (!pages.has(path)) errors.push(`sitemap.xml lists ${path} but no page was rendered`);
 for (const route of pages.keys()) if (!sitemapPaths.has(route)) errors.push(`${route} is rendered but missing from sitemap.xml`);
 
-for (const [label, map] of [["title", titles], ["meta description", descs], ["h1", h1s]]) {
+for (const name of ["sitemap.xml.body", "robots.txt.body", "feed.xml.body"]) {
+  const file = join(root, name);
+  if (!existsSync(file)) { errors.push(`${name.replace(".body", "")} was not generated`); continue; }
+  const body = readFileSync(file, "utf8");
+  if (BARE_DOMAIN.test(body)) errors.push(`${name.replace(".body", "")} contains the bare domain (no www)`);
+}
+
+for (const [label, map] of [["title", titles], ["meta description", descs], ["h1", h1s], ["meta keywords set", keywordSets]]) {
   for (const [value, routes] of map) if (value && routes.length > 1) errors.push(`duplicate ${label} "${value}" on ${routes.join(", ")}`);
 }
 

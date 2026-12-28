@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "validate": "node scripts/validate-site.mjs",
+    "check-site": "node scripts/check-site.mjs",
     "typecheck": "next typegen && tsc --noEmit",
     "import-map": "python scripts/import-topical-map.py"
   },

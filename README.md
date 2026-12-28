@@ -55,21 +55,21 @@ Add only facts the business can document. Never add invented ones.
 
 - `npm run dev`: local dev server
 - `npm run lint` / `npm run typecheck`
-- `npm run build`: static generation of the **62 live pages** (the map has 69 rows; 7 calculators and 2 cost guides are hidden, and `/` and `/sitemap/` are added)
-- `npm run validate`: post-build checks. It exits 1 if there is no build output or fewer pages than `sitemap.xml` lists. **Errors:** broken links and `#anchors`, duplicate or missing titles, descriptions and H1s, titles over 60 chars or ~561px or equal to the H1, more than one `<title>` or one outside `<head>`, wrong canonical, pagination links, missing schema (Breadcrumb, FAQPage, Organization + WebSite on home, Article on guides), image alt text, other city names. **Warnings:** meta description outside 70–155 chars, a first H2 shared across pages, pages with fewer than 3 incoming body links.
+- `npm run build`: static generation of the **63 live pages** (the map has 69 rows; 7 calculators and 2 cost guides are hidden, and `/`, `/team/` and `/sitemap/` are added)
+- `npm run validate`: post-build checks. It exits 1 if there is no build output or fewer pages than `sitemap.xml` lists. **Errors:** broken links and `#anchors`, duplicate or missing titles, descriptions and H1s, titles over 60 chars or ~561px or equal to the H1, more than one `<title>` or one outside `<head>`, a canonical that isn't the page's own `www` URL, `og:url` or `hreflang` (`en-US`, `x-default`) not equal to the canonical, meta keywords missing, outside 3–6 terms or repeated on another page, any address without `www` in pages, `sitemap.xml`, `robots.txt` or `feed.xml`, JSON-LD that doesn't parse, pagination links, missing schema (Breadcrumb, FAQPage, Organization + WebSite + SiteNavigationElement on home, Article on guides), image alt text, other city names. **Warnings:** meta description outside 70–155 chars, a first H2 shared across pages, pages with fewer than 3 incoming body links, pages with fewer than 300 words in `<main>`.
+- `npm run check-site [base-url]`: crawls a running server (default `http://localhost:3000`; pass `https://www.desotofoundationleakrepair.com` after a deploy) from its `sitemap.xml`. It checks status 200, the security headers and CSP, one self-referencing canonical, `og:url`, `hreflang`, one H1, unique titles and descriptions, valid JSON-LD, no address without `www`, `robots.txt`, `feed.xml` and every internal link target.
 - `node scripts/title-width.mjs "Title"`: character count and estimated SERP pixel width for a draft title.
 
 ## Deploying to Vercel
 
 1. Push the repo and import it in Vercel. No build settings are needed.
 2. Environment variables:
-   - `NEXT_PUBLIC_SITE_URL`: `https://desotofoundationleakrepair.com`
+   - No site URL variable is needed. The address is the `SITE_URL` constant in `src/config/site.ts` (`https://www.desotofoundationleakrepair.com`), used for canonicals, `og:url`, images, JSON-LD, `sitemap.xml`, `robots.txt` and the feed. `NEXT_PUBLIC_SITE_URL` is no longer read; if it is still set, the build prints a warning when it differs. Delete it.
    - `LEAD_WEBHOOK_URL` (optional): Zapier/Make/CRM webhook that receives each form lead as JSON. Without it, leads are only written to the Vercel function logs.
-3. Domains (Project → Settings → Domains). This is what clears the audit's "preferred version" check; it can't be fixed in code:
-   - Add `desotofoundationleakrepair.com` and `www.desotofoundationleakrepair.com`.
-   - Make the apex (`desotofoundationleakrepair.com`) the primary domain.
-   - Set `www` to redirect to the apex with a **308 permanent** redirect.
-4. Submit `https://desotofoundationleakrepair.com/sitemap.xml` in Search Console.
+3. Domains (Project → Settings → Domains):
+   - `www.desotofoundationleakrepair.com` is the primary domain.
+   - `desotofoundationleakrepair.com` redirects to `www` with a **308 permanent** redirect. Keep it that way: the canonicals point at `www`, so swapping the primary domain would make every canonical point at a redirect.
+4. Submit `https://www.desotofoundationleakrepair.com/sitemap.xml` in Search Console.
 
 ### Indexing guard (`next.config.ts`)
 
@@ -77,6 +77,12 @@ Add only facts the business can document. Never add invented ones.
 - Even in production, requests to any `*.vercel.app` host get the same header, so only the real domain is indexed.
 - Vercel sets `VERCEL_ENV` automatically. Don't set it yourself.
 - `/index.php` and `/index.html` redirect (308) to `/`.
+
+### Security headers (`next.config.ts`)
+
+- Every route gets `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN` and `Referrer-Policy: strict-origin-when-cross-origin`. Vercel adds HSTS itself.
+- The CSP allows only this site's own origin: fonts are self-hosted with `next/font`, maps are inline SVG, the form posts to `/api/lead/` and there is no analytics script. `'unsafe-inline'` is allowed for scripts and styles because pages are static (no nonces) and Next.js inlines its page data; `'unsafe-eval'` is added only in `next dev`. Preview deployments also allow the Vercel toolbar.
+- If you add a third-party script, embed, font or image host, add it to the CSP in `next.config.ts` or the browser will block it.
 
 ## Before launch
 
