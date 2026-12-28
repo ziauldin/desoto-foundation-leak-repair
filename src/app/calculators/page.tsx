@@ -19,6 +19,7 @@ export function generateMetadata(): Metadata {
     description:
       "Free foundation repair, leak repair, crack and slab leak calculators plus a crack width tool, drainage slope calculator and inspection checklist.",
     path: PATH,
+    keywords: ["foundation repair calculator desoto", "foundation crack width tool", "drainage slope calculator", "foundation inspection checklist"],
   });
 }
 

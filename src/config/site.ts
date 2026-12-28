@@ -9,11 +9,21 @@ interface Reviewer {
   role: string;
 }
 
+/**
+ * The one public address of the site. Vercel serves www as the primary domain and 308-redirects the
+ * bare domain to it, so every canonical, og:url, schema url/@id, sitemap and feed URL uses www.
+ *
+ * Deliberately a constant, not an environment variable: an old NEXT_PUBLIC_SITE_URL left in Vercel
+ * pointed every canonical at a redirecting URL. next.config.ts warns at build time if that variable
+ * is still set to anything else; this value is never read from it.
+ */
+export const SITE_URL = "https://www.desotofoundationleakrepair.com";
+
 export const site = {
   name: "DeSoto Foundation Leak Repair",
   shortName: "DeSoto Foundation",
-  domain: "desotofoundationleakrepair.com",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://desotofoundationleakrepair.com",
+  domain: "www.desotofoundationleakrepair.com",
+  url: SITE_URL,
   tagline: "Foundation leak and foundation repair for DeSoto, TX homes",
 
   // From desotofoundationrepairpros.com, the business renting the site.

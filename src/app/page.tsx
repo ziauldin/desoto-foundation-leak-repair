@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { generalFaqs } from "@/data/faqs";
 import { buildMetadata } from "@/lib/seo";
-import { faqSchema, localBusinessSchema } from "@/lib/schema";
+import { faqSchema } from "@/lib/schema";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { DropletIcon } from "@/components/ui/Icons";
 import { Hero } from "@/components/home/Hero";
@@ -22,6 +22,12 @@ export const metadata: Metadata = buildMetadata({
   description:
     "Foundation leak detection, slab leak repair, crack repair and foundation leveling for DeSoto TX homes. Free tools, local guides and inspection requests.",
   path: "/",
+  keywords: [
+    "desoto foundation leak repair",
+    "foundation leak repair desoto tx",
+    "slab and foundation repair desoto",
+    "foundation help desoto tx",
+  ],
 });
 
 const leakServices = [
@@ -50,7 +56,7 @@ const problems = [
 export default function HomePage() {
   return (
     <>
-      <JsonLd data={[localBusinessSchema(), faqSchema(generalFaqs)]} />
+      <JsonLd data={[faqSchema(generalFaqs)]} />
       <Hero
         h1="Foundation Leak and Foundation Repair for DeSoto, TX Homes"
         eyebrow="DeSoto, TX 75115 · Local service only"

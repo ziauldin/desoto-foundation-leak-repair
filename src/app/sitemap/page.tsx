@@ -13,11 +13,12 @@ const crumbs = [
   { name: "Site Map", path: PATH },
 ];
 
+// Kept at 140 characters or fewer so it fits a desktop snippet (~985px).
 export const metadata = buildMetadata({
   title: "Site Map | DeSoto Foundation Leak Repair",
-  description:
-    "Every page on DeSoto Foundation Leak Repair in one list: foundation and leak repair services, DeSoto neighborhoods and ZIP codes, guides and company pages.",
+  description: "Every page in one list: foundation and slab leak services, DeSoto neighborhoods and ZIP codes, homeowner guides and company pages.",
   path: PATH,
+  keywords: ["desoto foundation leak repair site map", "desoto foundation repair pages", "desoto foundation guides list"],
 });
 
 const live = (paths: string[]) => paths.filter(isLivePath);
