@@ -1,6 +1,6 @@
 import { site } from "@/config/site";
 import { contactFaqs } from "@/data/faqs";
-import { breadcrumbSchema, faqSchema, localBusinessSchema } from "@/lib/schema";
+import { breadcrumbSchema, faqSchema } from "@/lib/schema";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { PhoneIcon } from "@/components/ui/Icons";
@@ -20,7 +20,7 @@ const linkGroups = [
 export function ContactPanel({ page }: { page: PageRecord }) {
   return (
     <>
-      <JsonLd data={[localBusinessSchema(), breadcrumbSchema(page.breadcrumbs), faqSchema(faqs)]} />
+      <JsonLd data={[breadcrumbSchema(page.breadcrumbs), faqSchema(faqs)]} />
       <section className="bg-primary-dark py-10 text-white sm:py-14">
         <div className="container-site grid gap-10 lg:grid-cols-[1fr_1.2fr]">
           <div>

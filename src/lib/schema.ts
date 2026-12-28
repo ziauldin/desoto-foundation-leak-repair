@@ -1,13 +1,13 @@
 // JSON-LD builders. Rendered with <JsonLd /> in each template.
 
 import { absoluteUrl, site } from "@/config/site";
-import type { Crumb, FAQ } from "@/types/content";
+import type { Crumb, FAQ, NavGroup } from "@/types/content";
 
 type Json = Record<string, unknown>;
 
-const businessId = absoluteUrl("/#business");
 const organizationId = absoluteUrl("/#organization");
 const websiteId = absoluteUrl("/#website");
+const navigationId = absoluteUrl("/#main-navigation");
 
 const postalAddress = {
   "@type": "PostalAddress",
@@ -18,24 +18,53 @@ const postalAddress = {
   addressCountry: "US",
 };
 
+// The company that carries out the work (see site.parentCompany). A separate legal entity with its own
+// name and website, so it stays its own node rather than being merged into the brand.
 const parentOrganization = {
   "@type": "Organization",
   name: site.parentCompany.legalName,
   url: site.parentCompany.url,
 };
 
-/** The brand behind the site. Rendered once, site-wide, from the root layout. */
+const areaServed = [
+  {
+    "@type": "City",
+    name: "DeSoto",
+    containedInPlace: { "@type": "AdministrativeArea", name: `${site.county}, Texas` },
+    address: { "@type": "PostalAddress", addressLocality: "DeSoto", addressRegion: "TX", postalCode: "75115" },
+  },
+];
+
+/**
+ * The brand behind the site, as one node: it is both the Organization (logo, publisher of the guides) and
+ * the local business (address, service area). These used to be two nodes with the same name, address and
+ * phone (#organization and #business), which read as two conflicting businesses. Rendered once, site-wide,
+ * from the root layout. No ratings or reviews until real ones exist.
+ */
 export function organizationSchema(): Json {
+  const logo = absoluteUrl("/logo.png");
   return {
     "@context": "https://schema.org",
-    "@type": "Organization",
+    "@type": ["Organization", "HomeAndConstructionBusiness"],
     "@id": organizationId,
     name: site.name,
     url: absoluteUrl("/"),
-    logo: { "@type": "ImageObject", url: absoluteUrl("/logo.png"), width: 512, height: 512 },
+    logo: { "@type": "ImageObject", url: logo, width: 512, height: 512 },
+    image: logo,
+    description: `${site.tagline}.`,
     email: site.email,
     telephone: site.phoneHref.replace("tel:", ""),
     address: postalAddress,
+    geo: { "@type": "GeoCoordinates", ...site.geo },
+    areaServed,
+    priceRange: "$$",
+    knowsAbout: [
+      "Foundation leak repair",
+      "Slab leak repair",
+      "Foundation repair",
+      "Foundation crack repair",
+      "Foundation drainage",
+    ],
     sameAs: site.social.map((s) => s.href),
     parentOrganization,
   };
@@ -51,6 +80,23 @@ export function websiteSchema(): Json {
     url: absoluteUrl("/"),
     publisher: { "@id": organizationId },
     inLanguage: "en-US",
+    hasPart: { "@id": navigationId },
+  };
+}
+
+/** The header's main menu (top-level items and their dropdown links), linked to the WebSite node. */
+export function siteNavigationSchema(nav: NavGroup[]): Json {
+  const item = (name: string, href: string) => ({ "@type": "SiteNavigationElement", name, url: absoluteUrl(href) });
+  return {
+    "@context": "https://schema.org",
+    "@type": "SiteNavigationElement",
+    "@id": navigationId,
+    name: "Main navigation",
+    isPartOf: { "@id": websiteId },
+    hasPart: nav.map((group) => ({
+      ...item(group.label, group.href),
+      ...(group.children?.length ? { hasPart: group.children.map((c) => item(c.label, c.href)) } : {}),
+    })),
   };
 }
 
@@ -64,43 +110,6 @@ export function graphSchema(items: (Json | null)[]): Json {
   };
 }
 
-const areaServed = [
-  {
-    "@type": "City",
-    name: "DeSoto",
-    containedInPlace: { "@type": "AdministrativeArea", name: `${site.county}, Texas` },
-    address: { "@type": "PostalAddress", addressLocality: "DeSoto", addressRegion: "TX", postalCode: "75115" },
-  },
-];
-
-/** Local business with its street address and DeSoto service area. No ratings or reviews until real ones exist. */
-export function localBusinessSchema(): Json {
-  return {
-    "@context": "https://schema.org",
-    "@type": "HomeAndConstructionBusiness",
-    "@id": businessId,
-    name: site.name,
-    url: site.url,
-    telephone: site.phoneHref.replace("tel:", ""),
-    email: site.email,
-    sameAs: site.social.map((s) => s.href),
-    address: postalAddress,
-    // The DeSoto service brand belongs to the site Organization, which is run by the parent company.
-    parentOrganization: { "@id": organizationId },
-    description: `${site.tagline}.`,
-    areaServed,
-    geo: { "@type": "GeoCoordinates", ...site.geo },
-    priceRange: "$$",
-    knowsAbout: [
-      "Foundation leak repair",
-      "Slab leak repair",
-      "Foundation repair",
-      "Foundation crack repair",
-      "Foundation drainage",
-    ],
-  };
-}
-
 export function serviceSchema(input: { name: string; description: string; path: string; serviceType: string }): Json {
   return {
     "@context": "https://schema.org",
@@ -109,7 +118,7 @@ export function serviceSchema(input: { name: string; description: string; path: 
     serviceType: input.serviceType,
     description: input.description,
     url: absoluteUrl(input.path),
-    provider: { "@id": businessId },
+    provider: { "@id": organizationId },
     areaServed,
   };
 }
@@ -161,7 +170,9 @@ export function articleSchema(input: {
     inLanguage: "en-US",
     isPartOf: { "@id": websiteId },
     publisher: { "@id": organizationId },
-    author: { "@type": "Organization", "@id": organizationId, name: site.name, url: absoluteUrl("/about/#team") },
+    // Same @id, name and url as the site-wide node, so the author never conflicts with it. The visible
+    // byline links to /team/, which describes who writes and checks the guides.
+    author: { "@type": "Organization", "@id": organizationId, name: site.name, url: absoluteUrl("/") },
   };
 }
 

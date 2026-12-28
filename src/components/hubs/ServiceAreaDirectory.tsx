@@ -3,7 +3,7 @@ import { site } from "@/config/site";
 import { linkLabel, locationPaths, locationsByPath } from "@/data/pages";
 import { footerServices } from "@/data/navigation";
 import { generalFaqs } from "@/data/faqs";
-import { breadcrumbSchema, faqSchema, localBusinessSchema } from "@/lib/schema";
+import { breadcrumbSchema, faqSchema } from "@/lib/schema";
 import { imageForPath } from "@/data/images";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { SiteImage } from "@/components/ui/SiteImage";
@@ -24,7 +24,7 @@ const faqs = generalFaqs.slice(0, 3);
 export function ServiceAreaDirectory({ page }: { page: PageRecord }) {
   return (
     <>
-      <JsonLd data={[localBusinessSchema(), breadcrumbSchema(page.breadcrumbs), faqSchema(faqs)]} />
+      <JsonLd data={[breadcrumbSchema(page.breadcrumbs), faqSchema(faqs)]} />
       <header className="border-b-4 border-primary bg-surface">
         <div className="container-site py-10 sm:py-14">
           <Breadcrumbs crumbs={page.breadcrumbs} />

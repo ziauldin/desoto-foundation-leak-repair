@@ -1,5 +1,5 @@
 import type { LocationContent, PageRecord } from "@/types/content";
-import { breadcrumbSchema, faqSchema, localBusinessSchema, serviceSchema } from "@/lib/schema";
+import { breadcrumbSchema, faqSchema, serviceSchema } from "@/lib/schema";
 import { coverageLinksFor, locationPaths } from "@/data/pages";
 import { imageForPath } from "@/data/images";
 import { JsonLd } from "@/components/ui/JsonLd";
@@ -43,7 +43,6 @@ export function LocationPageTemplate({ page, content }: { page: PageRecord; cont
     <>
       <JsonLd
         data={[
-          localBusinessSchema(),
           serviceSchema({ name: page.h1, description: page.metaDescription, path: page.path, serviceType: page.primaryKeyword }),
           breadcrumbSchema(page.breadcrumbs),
           faqSchema(content.faqs),

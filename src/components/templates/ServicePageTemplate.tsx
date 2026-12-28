@@ -1,5 +1,5 @@
 import type { PageRecord, ServiceContent } from "@/types/content";
-import { breadcrumbSchema, faqSchema, localBusinessSchema, serviceSchema } from "@/lib/schema";
+import { breadcrumbSchema, faqSchema, serviceSchema } from "@/lib/schema";
 import { imageForPath } from "@/data/images";
 import { coverageForService } from "@/data/pages";
 import { JsonLd } from "@/components/ui/JsonLd";
@@ -25,7 +25,6 @@ export function ServicePageTemplate({ page, content }: { page: PageRecord; conte
     <>
       <JsonLd
         data={[
-          localBusinessSchema(),
           serviceSchema({ name: page.h1, description: page.metaDescription, path: page.path, serviceType: name }),
           breadcrumbSchema(page.breadcrumbs),
           faqSchema(content.faqs),
