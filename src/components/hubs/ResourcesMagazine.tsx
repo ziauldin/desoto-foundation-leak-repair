@@ -88,6 +88,34 @@ export function ResourcesMagazine({ page }: { page: PageRecord }) {
           </p>
         </aside>
       </div>
+
+      <section id="how-to-use" aria-labelledby="how-to-use-h" className="border-t border-border bg-surface py-14 sm:py-16">
+        <div data-reveal className="container-site max-w-3xl space-y-5 text-lg leading-relaxed">
+          <h2 id="how-to-use-h">How to use these guides</h2>
+          <p>
+            These guides are written for DeSoto homeowners who have noticed something and want to understand it before calling
+            anyone. Each one explains what usually causes the problem on our expansive clay soil, what you can safely check
+            yourself, and the point at which an inspection is worth paying for. If a gutter extension or a cosmetic patch is the
+            honest answer, the guide says so.
+          </p>
+          <p>
+            <strong className="text-primary-dark">Foundation problem guides</strong> start from what you can see or feel in the
+            house: water standing next to the slab, cracks that open after heavy rain, floors that slope, doors that stick or stop
+            latching, and signs of settlement. They help you tell normal seasonal movement from damage that keeps getting worse,
+            and list what to photograph and measure so the next inspection has something to compare against.
+          </p>
+          <p>
+            <strong className="text-primary-dark">Comparison guides</strong> are for decisions. One explains the difference
+            between a slab leak and a foundation leak, who fixes each and why the two often show up together. Another covers when
+            a foundation can be repaired and when replacement is on the table, and a third shows which cracks you can seal yourself
+            and which need a professional.
+          </p>
+          <p>
+            Not sure where to begin? Start with the signs of a foundation leak. Water is behind most foundation problems in
+            DeSoto, and ruling a leak in or out first tells you which kind of repair you are actually looking at.
+          </p>
+        </div>
+      </section>
     </>
   );
 }
