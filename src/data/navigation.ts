@@ -72,6 +72,7 @@ export const footerTools: NavLink[] = live([
 
 export const footerCompany: NavLink[] = [
   { label: "About", href: "/about/" },
+  { label: "Our team", href: "/team/" },
   { label: "Contact", href: "/contact/" },
   { label: "Service Areas", href: "/service-area/" },
   { label: "Resources", href: "/resources/" },

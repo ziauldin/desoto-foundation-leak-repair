@@ -63,6 +63,42 @@ export const teamRoles: TeamMember[] = [
   { title: "Scheduling and office", text: "Answers the phone, books inspections, and keeps you updated from estimate to final walk-through." },
 ];
 
+/** An official outside source listed on the About page. */
+export interface LocalResource {
+  label: string;
+  href: string;
+  /** What a DeSoto homeowner can do there. */
+  text: string;
+}
+
+/**
+ * About page "Helpful local resources". Official sources only, never described as partners or as having
+ * featured us. Check that each URL returns 200 before adding it. The City of DeSoto and Texas811 sites
+ * were left out because they could not be verified (bot protection blocked the check), not on merit.
+ */
+export const localResources: LocalResource[] = [
+  {
+    label: "Dallas Central Appraisal District property search",
+    href: "https://www.dallascad.org/SearchAddr.aspx",
+    text: "Look up a DeSoto property's year built, square footage and records, useful when you're buying or comparing repair bids.",
+  },
+  {
+    label: "Texas State Board of Plumbing Examiners",
+    href: "https://tsbpe.texas.gov/",
+    text: "Plumbing work in Texas, including slab leak repairs and reroutes, must be done by a licensed plumber. Check a license here.",
+  },
+  {
+    label: "Texas Attorney General: home repair consumer protection",
+    href: "https://www.texasattorneygeneral.gov/consumer-protection/home-real-estate-and-travel",
+    text: "Your rights with home repair contractors, and how to report a problem with one.",
+  },
+  {
+    label: "EPA WaterSense: finding household leaks",
+    href: "https://www.epa.gov/watersense/fix-leak-week",
+    text: "Simple checks with your water meter and fixtures to tell whether water is leaking somewhere in the house.",
+  },
+];
+
 /** Default 4-step process for pages whose content doesn't define its own. */
 export const defaultProcess: TitledText[] = [
   { title: "Request an inspection", text: "Call or send the form with what you're seeing. Photos help." },

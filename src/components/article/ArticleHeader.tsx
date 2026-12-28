@@ -42,14 +42,14 @@ export function ArticleHeader({
             <p className="leading-snug">
               <span className="block font-semibold text-primary-dark">
                 Written by the{" "}
-                <Link href="/about/#team" rel="author" className="underline decoration-accent decoration-2 underline-offset-4 hover:text-primary">
+                <Link href="/team/" rel="author" className="underline decoration-accent decoration-2 underline-offset-4 hover:text-primary">
                   {site.name} team
                 </Link>
                 {site.reviewer && (
                   <>
                     {" "}
                     <span aria-hidden="true">·</span> Reviewed by{" "}
-                    <Link href="/about/#team" className="underline decoration-accent decoration-2 underline-offset-4 hover:text-primary">
+                    <Link href="/team/" className="underline decoration-accent decoration-2 underline-offset-4 hover:text-primary">
                       {site.reviewer.name}
                     </Link>
                     , {site.reviewer.role}

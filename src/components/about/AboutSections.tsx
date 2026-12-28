@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { site } from "@/config/site";
-import { insurance, licenses, memberships, warranty, type Credential } from "@/data/trust";
+import { insurance, licenses, localResources, memberships, warranty, type Credential } from "@/data/trust";
 import { jobSitePhotos } from "@/data/images";
 import { linkLabel, linkSummary } from "@/data/pages";
 import { Section } from "@/components/home/Section";
@@ -27,9 +27,13 @@ export function WhatWeDo() {
   return (
     <Section
       id="what-we-do"
-      eyebrow="What we do"
-      title="Foundation leak and foundation repair, DeSoto only"
-      intro="Every service starts with the same inspection: leaks and drainage first, then elevation readings across the slab."
+      title="What we do"
+      intro={
+        <>
+          <strong className="text-primary-dark">Foundation leak and foundation repair, DeSoto only.</strong> Every service starts with
+          the same inspection: leaks and drainage first, then elevation readings across the slab.
+        </>
+      }
       tone="surface"
     >
       <ul className="grid gap-x-10 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -49,7 +53,7 @@ export function WhatWeDo() {
 /** "Our story": approach paragraphs plus the confirmed history fields from site.ts (if set). */
 export function OurStory({ paragraphs }: { paragraphs: string[] }) {
   return (
-    <Section id="our-story" eyebrow="Our story" title="Why a DeSoto-only foundation service">
+    <Section id="our-story" title="Our story" intro={<strong className="text-primary-dark">Why a DeSoto-only foundation service</strong>}>
       <div className="max-w-3xl space-y-5 text-lg leading-relaxed">
         {site.foundedYear && (
           <p className="font-semibold text-primary-dark">
@@ -105,6 +109,33 @@ export function CredentialBadges() {
         </div>
       ))}
     </div>
+  );
+}
+
+/**
+ * Official sources that help DeSoto homeowners alongside an inspection. Not partners and not endorsements:
+ * the copy says so. Every link was checked to return 200 when it was added.
+ */
+export function LocalResources() {
+  if (!localResources.length) return null;
+  return (
+    <Section
+      id="local-resources"
+      title="Helpful local resources"
+      intro="Official sources DeSoto homeowners can use to check property records, a plumber's license, leaks and home repair rights. We are not affiliated with any of them."
+      tone="surface"
+    >
+      <ul className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
+        {localResources.map((r) => (
+          <li key={r.href}>
+            <a href={r.href} target="_blank" rel="noopener" className="font-display text-lg font-semibold text-primary underline underline-offset-4 hover:text-primary-dark">
+              {r.label}
+            </a>
+            <p className="mt-1 text-muted">{r.text}</p>
+          </li>
+        ))}
+      </ul>
+    </Section>
   );
 }
 

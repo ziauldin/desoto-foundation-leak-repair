@@ -15,22 +15,20 @@ export function AboutContact() {
     <section id="contact-details" aria-labelledby="contact-details-h" className="bg-primary-dark py-14 text-white sm:py-20">
       <div className="container-site grid gap-12 lg:grid-cols-2">
         <div data-reveal="left">
-          <h2 id="contact-details-h" className="text-white!">
+          <h2 id="mailing-address-h" className="text-white!">
+            Mailing address
+          </h2>
+          <address className="mt-4 text-lg not-italic text-white/85">
+            {site.parentCompany.legalName}
+            <br />
+            {site.address.street}
+            <br />
+            {site.address.city}, {site.address.state} {site.address.zip}
+          </address>
+          <h2 id="contact-details-h" className="mt-10 text-white!">
             Where to reach us
           </h2>
           <dl className="mt-6 space-y-4 text-white/85">
-            <div>
-              <dt className="font-semibold text-white">Mailing address</dt>
-              <dd>
-                <address className="not-italic">
-                  {site.parentCompany.legalName}
-                  <br />
-                  {site.address.street}
-                  <br />
-                  {site.address.city}, {site.address.state} {site.address.zip}
-                </address>
-              </dd>
-            </div>
             <div>
               <dt className="font-semibold text-white">Phone</dt>
               <dd>

@@ -18,7 +18,16 @@ export const locationsByPath = byPath(locationContent);
 export const calculatorsByPath = byPath(calculatorContent);
 
 /** Hub pages built as their own routes (not from a topical map row, or with custom layouts). */
-export const STATIC_PATHS = ["/", "/calculators/", "/resources/", "/service-area/", "/about/", "/contact/", "/sitemap/"];
+export const STATIC_PATHS = ["/", "/calculators/", "/resources/", "/service-area/", "/about/", "/team/", "/contact/", "/sitemap/"];
+
+/** Link labels and summaries for hub routes that have no topical map row. */
+const staticLinks: Record<string, { label: string; summary: string }> = {
+  "/team/": {
+    label: "Our Team",
+    summary: "The inspector, leak detection technician, repair crew and office team behind each DeSoto job, and who writes our guides.",
+  },
+  "/sitemap/": { label: "Site Map", summary: "Every page on the site, grouped by topic." },
+};
 
 const rowsByPath = new Map(topicalMap.map((row) => [row.path, row]));
 
@@ -301,6 +310,7 @@ export function linkLabel(path: string): string {
     calculatorsByPath.get(path)?.shortName ??
     locationsByPath.get(path)?.shortName ??
     pagesByPath.get(path)?.menuItemName ??
+    staticLinks[path]?.label ??
     path
   );
 }
@@ -313,6 +323,7 @@ export function linkSummary(path: string): string {
     calculatorsByPath.get(path)?.summary ??
     locationsByPath.get(path)?.summary ??
     pagesByPath.get(path)?.metaDescription ??
+    staticLinks[path]?.summary ??
     ""
   );
 }

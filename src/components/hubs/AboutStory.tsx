@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { site } from "@/config/site";
 import { defaultProcess } from "@/data/trust";
-import { breadcrumbSchema, localBusinessSchema } from "@/lib/schema";
+import { breadcrumbSchema } from "@/lib/schema";
 import { images } from "@/data/images";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { SiteImage } from "@/components/ui/SiteImage";
@@ -10,7 +10,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { WhyChooseUs } from "@/components/home/WhyChooseUs";
 import { TestimonialSection } from "@/components/home/TestimonialSection";
 import { TeamSection } from "@/components/hubs/TeamSection";
-import { CredentialBadges, OurStory, TeamPhotos, WhatWeDo } from "@/components/about/AboutSections";
+import { CredentialBadges, LocalResources, OurStory, TeamPhotos, WhatWeDo } from "@/components/about/AboutSections";
 import { AboutContact } from "@/components/about/AboutContact";
 import type { PageRecord } from "@/types/content";
 
@@ -25,7 +25,7 @@ const story = [
 export function AboutStory({ page }: { page: PageRecord }) {
   return (
     <>
-      <JsonLd data={[localBusinessSchema(), breadcrumbSchema(page.breadcrumbs)]} />
+      <JsonLd data={[breadcrumbSchema(page.breadcrumbs)]} />
       <div className="container-site py-10 sm:py-14">
         <Breadcrumbs crumbs={page.breadcrumbs} />
         <div className="mt-8 grid gap-12 lg:grid-cols-[1fr_1.3fr]">
@@ -38,32 +38,38 @@ export function AboutStory({ page }: { page: PageRecord }) {
               <SiteImage image={images.brickHome} eager sizes="(min-width: 1024px) 40vw, 100vw" />
             </figure>
           </div>
-          <section id="who-we-are" aria-labelledby="who-we-are-h" className="space-y-5 text-lg leading-relaxed">
-            <h2 id="who-we-are-h">Who we are</h2>
-            <p>
-              {site.name} handles foundation leak repair and foundation repair for homes and small buildings in {site.city},{" "}
-              {site.state}, and nowhere else. Both of our ZIP codes, {site.zips.join(" and ")}, sit inside {site.county}.
-            </p>
-            <p>
-              The work booked through this site is carried out by{" "}
-              <a href={site.parentCompany.url} target="_blank" rel="noopener" className="font-semibold text-primary underline">
-                {site.parentCompany.legalName}
-              </a>
-              , a local foundation repair company based at {site.address.street} in {site.address.city}. Inspections, written
-              estimates and repairs all come from that one company.
-            </p>
-            <p>
-              Questions before you book? Call{" "}
-              <a href={site.phoneHref} className="font-semibold text-primary underline">
-                {site.phoneDisplay}
-              </a>{" "}
-              or see{" "}
-              <a href="#contact-details" className="font-semibold text-primary underline">
-                where to reach us
-              </a>
-              .
-            </p>
-          </section>
+          <div className="space-y-10">
+            <section id="who-we-are" aria-labelledby="who-we-are-h" className="space-y-5 text-lg leading-relaxed">
+              <h2 id="who-we-are-h">Who we are</h2>
+              <p>
+                {site.name} handles foundation leak repair and foundation repair for homes and small buildings in {site.city},{" "}
+                {site.state}, and nowhere else. Both of our ZIP codes, {site.zips.join(" and ")}, sit inside {site.county}.
+              </p>
+              <p>
+                Questions before you book? Call{" "}
+                <a href={site.phoneHref} className="font-semibold text-primary underline">
+                  {site.phoneDisplay}
+                </a>{" "}
+                or see{" "}
+                <a href="#contact-details" className="font-semibold text-primary underline">
+                  where to reach us
+                </a>
+                .
+              </p>
+            </section>
+            {/* Wording kept as confirmed; the legal relationship beyond "carries out the work" is not stated. */}
+            <section id="who-does-the-work" aria-labelledby="who-does-the-work-h" className="space-y-5 text-lg leading-relaxed">
+              <h2 id="who-does-the-work-h">Who does the work</h2>
+              <p>
+                The work booked through this site is carried out by{" "}
+                <a href={site.parentCompany.url} target="_blank" rel="noopener" className="font-semibold text-primary underline">
+                  {site.parentCompany.legalName}
+                </a>
+                , a local foundation repair company based at {site.address.street} in {site.address.city}. Inspections, written
+                estimates and repairs all come from that one company.
+              </p>
+            </section>
+          </div>
         </div>
       </div>
 
@@ -86,6 +92,8 @@ export function AboutStory({ page }: { page: PageRecord }) {
           </ol>
         </div>
       </section>
+
+      <LocalResources />
 
       <AboutContact />
 
